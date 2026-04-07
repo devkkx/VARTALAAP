@@ -1,0 +1,9 @@
+com\prochat\model\Message.class
+com\prochat\ProChatApplication.class
+com\prochat\service\UserService.class
+com\prochat\controller\AuthController.class
+com\prochat\model\User.class
+com\prochat\controller\LoginController.class
+com\prochat\config\WebSocketConfig.class
+com\prochat\service\OllamaService.class
+com\prochat\handler\ChatHandler.class

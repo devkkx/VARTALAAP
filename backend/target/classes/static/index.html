@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Vartalaap</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<main class="chat-container">
+
+  <!-- Header -->
+  <header class="chat-header">
+    <span class="app-title">VartAlaap</span>
+    <button class="logout-btn" onclick="logout()">Logout</button>
+  </header>
+
+  <!-- 🔥 TOP ROW -->
+  <aside class="online-bar">
+
+    <div class="top-row">
+
+      <!-- Filter -->
+      <select class="filter-dropdown" onchange="filterMode(this.value)">
+        <option value="ALL">All Filter</option>
+        <option value="WORK">🧑‍💼 Work</option>
+        <option value="PERSONAL">💕 Personal</option>
+        <option value="STUDY">📚 Study</option>
+        <option value="CASUAL">🎉 Casual</option>
+      </select>
+
+      <!-- Color -->
+      <select id="color" class="color-picker">
+        <option value="">Default Color</option>
+        <option value="#2EE59D">Green 🟢</option>
+        <option value="#e3f2fd">Blue 🔵</option>
+        <option value="#fce4ec">Pink 🩷</option>
+        <option value="#fff3e0">Orange 🟠</option>
+      </select>
+
+      <!-- Users -->
+      <div id="users" class="online-users">
+        <strong>Online Users</strong>
+      </div>
+
+    </div>
+
+  </aside>
+
+  <!-- Messages -->
+  <section id="messages" class="chat-body"></section>
+
+  <!-- Input -->
+  <footer class="chat-footer">
+
+    <select id="mode">
+      
+      <option value="WORK">🧑‍💼 Work(Mode)</option>
+      <option value="PERSONAL">💕 Personal</option>
+      <option value="STUDY">📚 Study</option>
+      <option value="CASUAL">🎉 Casual</option>
+      <option value="AI">🤖 AI</option>
+    </select>
+    <select id="targetUser" style="display: none;"></select>
+    <button id="emojiBtn">😊</button>
+    <input type="text" id="message" placeholder="Type your message">
+
+    <button class="send-btn" onclick="sendMessage()">➤</button>
+
+
+    
+    <div id="emojiBox" class="emoji-box"></div>
+  </footer>
+
+</main>
+
+<script src="chat.js"></script>
+</body>
+</html>

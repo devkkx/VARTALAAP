@@ -1,25 +1,75 @@
+// package com.prochat.controller;
+
+// import java.util.Map;
+
+// import org.springframework.http.ResponseEntity;
+// import org.springframework.web.bind.annotation.CrossOrigin;
+// import org.springframework.web.bind.annotation.PostMapping;
+// import org.springframework.web.bind.annotation.RequestBody;
+// import org.springframework.web.bind.annotation.RestController;
+
+// @RestController
+// @CrossOrigin
+// public class LoginController {
+
+//     @PostMapping("/login")
+//     public ResponseEntity<String> login(@RequestBody Map<String, String> data) {
+
+//         String username = data.get("username");
+
+//         if (username != null && username.length() >= 3) {
+//             return ResponseEntity.ok("success");
+//         }
+//         return ResponseEntity.status(401).body("Invalid username");
+//     }
+// }
 package com.prochat.controller;
 
-import java.util.Map;
-
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.prochat.model.Admin;
+import com.prochat.model.LoginRequest;
+import com.prochat.model.User;
+import com.prochat.repository.AdminRepository;
+import com.prochat.repository.UserRepository;
+
 @RestController
-@CrossOrigin
 public class LoginController {
 
+    @Autowired
+    private AdminRepository adminRepository;
+
+    @Autowired
+    private UserRepository userRepository;
+
     @PostMapping("/login")
-    public ResponseEntity<String> login(@RequestBody Map<String, String> data) {
+    public String login(@RequestBody LoginRequest request) {
 
-        String username = data.get("username");
+        // ADMIN CHECK FIRST
+        Admin admin = adminRepository.findByUsername(request.getUsername());
 
-        if (username != null && username.length() >= 3) {
-            return ResponseEntity.ok("success");
+        if (admin != null &&
+            admin.getPassword().equals(request.getPassword())) {
+
+            return "ADMIN";
         }
-        return ResponseEntity.status(401).body("Invalid username");
+
+        // NORMAL USER CHECK
+        User user = userRepository.findByUsername(request.getUsername());
+
+        if (user != null &&
+            user.getPassword().equals(request.getPassword())) {
+
+            if (user.isBlocked()) {
+                return "BLOCKED";
+            }
+
+            return "USER";
+        }
+
+        return "INVALID";
     }
 }

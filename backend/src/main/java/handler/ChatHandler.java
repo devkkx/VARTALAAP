@@ -1,5 +1,4 @@
-// package com.prochat.handler;
-
+package com.prochat.handler;
 // import java.util.HashMap;
 // import java.util.HashSet;
 // import java.util.Map;
@@ -12,17 +11,27 @@
 // import org.springframework.web.socket.WebSocketSession;
 // import org.springframework.web.socket.handler.TextWebSocketHandler;
 
+// import com.prochat.model.Message;
+// import com.prochat.model.User;
+// import com.prochat.repository.MessageRepository;
+// import com.prochat.repository.UserRepository;
 // import com.prochat.service.OllamaService;
 
 // @Component
 // public class ChatHandler extends TextWebSocketHandler {
-
-    
+// @Autowired
+// private UserRepository userRepository;
 //     @Autowired
-// private OllamaService ollamaService;
+//     private OllamaService ollamaService;
+
+//     @Autowired
+//     private MessageRepository messageRepository;
 
 //     private static Set<WebSocketSession> sessions = new HashSet<>();
 //     private static Map<WebSocketSession, String> userMap = new HashMap<>();
+
+//     // 🔥 username → session (private chat)
+//     private static Map<String, WebSocketSession> userSessions = new HashMap<>();
 
 //     @Override
 //     public void afterConnectionEstablished(WebSocketSession session) {
@@ -34,36 +43,101 @@
 
 //         String payload = message.getPayload();
 
-//         // ✅ AI MODE handling (Ollama)
-        
-       
-// if (payload.startsWith("AI|")) {
+//         // ================== 🤖 AI MODE ==================
+//         if (payload.startsWith("AI|")) {
 
-//     String[] parts = payload.split("\\|", 3);
-//     String question = parts[2];
+//             String[] parts = payload.split("\\|", 3);
+//             String sender = parts[1];
+//             String question = parts[2];
 
-//     String aiReply;
-//     try {
-//         aiReply = ollamaService.askAI(question);
-//     } catch (Exception e) {
-//         aiReply = "Local AI is not responding.";
-//     }
+//             String aiReply;
+//             try {
+//                 aiReply = ollamaService.askAI(question);
+//             } catch (Exception e) {
+//                 aiReply = "Local AI is not responding.";
+//             }
 
-//     broadcast("CASUAL|AI|🤖 " + aiReply);
-//     return;
-// }
+//             // Save AI message
+//             Message msg = new Message();
+//             msg.setSender("AI");
+//             msg.setReceiver("ALL");
+//             msg.setContent(aiReply);
+//             msg.setMode("AI");
 
-//         // ✅ JOIN message
-//         if (payload.startsWith("JOIN:")) {
-//             String username = payload.substring(5);
-//             userMap.put(session, username);
+//             messageRepository.save(msg);
 
-//             broadcast("SYSTEM|🔵 " + username + " joined the chat");
-//             broadcastUsers();
+//             broadcast("AI|AI|" + aiReply);
 //             return;
 //         }
 
-//         // ✅ Normal chat message: MODE|username|message
+//         // ================== 👤 JOIN ==================
+        
+//         if (payload.startsWith("JOIN:")) {
+
+//     String username = payload.substring(5);
+
+//     User user = userRepository.findByUsername(username);
+
+//     if (user != null && user.isBlocked()) {
+//         session.sendMessage(new TextMessage("BLOCKED"));
+//         session.close();
+//         return;
+//     }
+
+//     userMap.put(session, username);
+//     userSessions.put(username, session);
+
+//     broadcast("SYSTEM|🔵 " + username + " joined the chat");
+//     broadcastUsers();
+//     return;
+// }
+// // ================== 💬 CHAT ==================
+// // FORMAT: mode|sender|receiver|message OR mode|sender|message
+
+//         String[] parts = payload.split("\\|", 4);
+
+//         if (parts.length < 3) return;
+
+//         String mode = parts[0];
+//         String sender = parts[1];
+
+//         // ================== 🔒 PERSONAL ==================
+//         if (mode.equals("PERSONAL")) {
+
+//             if (parts.length < 4) return;
+
+//             String receiver = parts[2];
+//             String msgText = parts[3];
+
+//             // 🔥 SAVE TO DB
+//             Message msg = new Message();
+//             msg.setSender(sender);
+//             msg.setReceiver(receiver);
+//             msg.setContent(msgText);
+//             msg.setMode("PERSONAL");
+
+//             messageRepository.save(msg);
+
+//             String finalMsg = "PERSONAL|" + sender + "|" + receiver + "|" + msgText;
+
+//             sendToUser(sender, finalMsg);
+//             sendToUser(receiver, finalMsg);
+
+//             return;
+//         }
+
+//         // ================== 🌐 GROUP ==================
+//         String msgText = parts[2];
+
+//         // 🔥 SAVE TO DB
+//         Message msg = new Message();
+//         msg.setSender(sender);
+//         msg.setReceiver("ALL");
+//         msg.setContent(msgText);
+//         msg.setMode(mode);
+
+//         messageRepository.save(msg);
+
 //         broadcast(payload);
 //     }
 
@@ -76,6 +150,8 @@
 //         userMap.remove(session);
 
 //         if (username != null) {
+//             userSessions.remove(username);
+
 //             try {
 //                 broadcast("SYSTEM|🔴 " + username + " left the chat");
 //                 broadcastUsers();
@@ -83,22 +159,38 @@
 //         }
 //     }
 
+//     // ================== 🔁 BROADCAST ==================
 //     private void broadcast(String msg) throws Exception {
 //         for (WebSocketSession s : sessions) {
+//             if (s.isOpen()) {
+//                 s.sendMessage(new TextMessage(msg));
+//             }
+//         }
+//     }
+
+//     // ================== 👤 PRIVATE ==================
+//     private void sendToUser(String username, String msg) throws Exception {
+
+//         WebSocketSession s = userSessions.get(username);
+
+//         if (s != null && s.isOpen()) {
 //             s.sendMessage(new TextMessage(msg));
 //         }
 //     }
 
+//     // ================== 👥 USERS ==================
 //     private void broadcastUsers() throws Exception {
+
 //         String users = "USERS:" + String.join(",", userMap.values());
+
 //         for (WebSocketSession s : sessions) {
-//             s.sendMessage(new TextMessage(users));
+//             if (s.isOpen()) {
+//                 s.sendMessage(new TextMessage(users));
+//             }
 //         }
 //     }
 // }
 
-
-package com.prochat.handler;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -112,18 +204,31 @@ import org.springframework.web.socket.TextMessage;
 import org.springframework.web.socket.WebSocketSession;
 import org.springframework.web.socket.handler.TextWebSocketHandler;
 
+import com.prochat.model.Message;
+import com.prochat.model.User;
+import com.prochat.repository.MessageRepository;
+import com.prochat.repository.UserRepository;
 import com.prochat.service.OllamaService;
 
 @Component
 public class ChatHandler extends TextWebSocketHandler {
 
     @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
     private OllamaService ollamaService;
+    // KEEP SAME
+    // No need to rename to GeminiService
+    // because Gemini is already handled inside OllamaService
+
+    @Autowired
+    private MessageRepository messageRepository;
 
     private static Set<WebSocketSession> sessions = new HashSet<>();
     private static Map<WebSocketSession, String> userMap = new HashMap<>();
 
-    // 🔥 NEW: username → session map (for private chat)
+    // username → session (private chat)
     private static Map<String, WebSocketSession> userSessions = new HashMap<>();
 
     @Override
@@ -136,63 +241,113 @@ public class ChatHandler extends TextWebSocketHandler {
 
         String payload = message.getPayload();
 
-        // ================== 🤖 AI MODE ==================
+        // ================== AI MODE ==================
         if (payload.startsWith("AI|")) {
 
             String[] parts = payload.split("\\|", 3);
+            String sender = parts[1];
             String question = parts[2];
 
             String aiReply;
+
             try {
+                // KEEP SAME
+                // askAI() now calls Gemini API internally
                 aiReply = ollamaService.askAI(question);
+
             } catch (Exception e) {
-                aiReply = "Local AI is not responding.";
+
+                // ONLY CHANGE THIS MESSAGE
+                // OLD:
+                // "Local AI is not responding."
+
+                // NEW:
+                e.printStackTrace();
+                aiReply = "Error: " + e.getMessage();
             }
 
-            broadcast("CASUAL|AI|🤖 " + aiReply);
+            // Save AI message
+            Message msg = new Message();
+            msg.setSender("AI");
+            msg.setReceiver("ALL");
+            msg.setContent(aiReply);
+            msg.setMode("AI");
+
+            messageRepository.save(msg);
+
+            broadcast("AI|AI|" + aiReply);
             return;
         }
 
-        // ================== 👤 JOIN ==================
+        // ================== JOIN ==================
         if (payload.startsWith("JOIN:")) {
+
             String username = payload.substring(5);
 
+            User user = userRepository.findByUsername(username);
+
+            if (user != null && user.isBlocked()) {
+                session.sendMessage(new TextMessage("BLOCKED"));
+                session.close();
+                return;
+            }
+
             userMap.put(session, username);
-            userSessions.put(username, session); // 🔥 IMPORTANT
+            userSessions.put(username, session);
 
             broadcast("SYSTEM|🔵 " + username + " joined the chat");
             broadcastUsers();
             return;
         }
 
-        // ================== 💬 CHAT ==================
-        // NEW FORMAT: mode|sender|receiver|message
+        // ================== CHAT ==================
+        // FORMAT: mode|sender|receiver|message
+        // OR mode|sender|message
+
         String[] parts = payload.split("\\|", 4);
 
-        if (parts.length < 3) return;
+        if (parts.length < 3)
+            return;
 
         String mode = parts[0];
         String sender = parts[1];
 
-        // 🔥 PERSONAL MODE
+        // ================== PERSONAL ==================
         if (mode.equals("PERSONAL")) {
 
+            if (parts.length < 4)
+                return;
+
             String receiver = parts[2];
-            String msg = parts[3];
+            String msgText = parts[3];
 
-            String finalMsg = "PERSONAL|" + sender + "|" + receiver + "|" + msg;
+            Message msg = new Message();
+            msg.setSender(sender);
+            msg.setReceiver(receiver);
+            msg.setContent(msgText);
+            msg.setMode("PERSONAL");
 
-            // send to sender
+            messageRepository.save(msg);
+
+            String finalMsg = "PERSONAL|" + sender + "|" + receiver + "|" + msgText;
+
             sendToUser(sender, finalMsg);
-
-            // send to receiver
             sendToUser(receiver, finalMsg);
 
             return;
         }
 
-        // ================== 🌐 GROUP CHAT ==================
-        // format: MODE|sender|message
+        // ================== GROUP ==================
+        String msgText = parts[2];
+
+        Message msg = new Message();
+        msg.setSender(sender);
+        msg.setReceiver("ALL");
+        msg.setContent(msgText);
+        msg.setMode(mode);
+
+        messageRepository.save(msg);
+
         broadcast(payload);
     }
 
@@ -205,16 +360,17 @@ public class ChatHandler extends TextWebSocketHandler {
         userMap.remove(session);
 
         if (username != null) {
-            userSessions.remove(username); // 🔥 remove mapping
+            userSessions.remove(username);
 
             try {
                 broadcast("SYSTEM|🔴 " + username + " left the chat");
                 broadcastUsers();
-            } catch (Exception ignored) {}
+            } catch (Exception ignored) {
+            }
         }
     }
 
-    // ================== 🔁 BROADCAST ==================
+    // ================== BROADCAST ==================
     private void broadcast(String msg) throws Exception {
         for (WebSocketSession s : sessions) {
             if (s.isOpen()) {
@@ -223,7 +379,7 @@ public class ChatHandler extends TextWebSocketHandler {
         }
     }
 
-    // ================== 👤 PRIVATE SEND ==================
+    // ================== PRIVATE ==================
     private void sendToUser(String username, String msg) throws Exception {
 
         WebSocketSession s = userSessions.get(username);
@@ -233,9 +389,11 @@ public class ChatHandler extends TextWebSocketHandler {
         }
     }
 
-    // ================== 👥 USERS LIST ==================
+    // ================== USERS ==================
     private void broadcastUsers() throws Exception {
+
         String users = "USERS:" + String.join(",", userMap.values());
+
         for (WebSocketSession s : sessions) {
             if (s.isOpen()) {
                 s.sendMessage(new TextMessage(users));

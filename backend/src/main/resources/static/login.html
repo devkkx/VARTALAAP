@@ -326,11 +326,13 @@ button:hover {
 
       <!-- FORM -->
       <form onsubmit="login(event)">
-        <input id="username" placeholder="Username" required>
-        <input id="password" type="password" placeholder="Password" required>
+    <input id="username" placeholder="Username" required>
+    <input id="password" type="password" placeholder="Password" required>
 
-        <button type="submit">Login</button>
-      </form>
+    <button type="submit">Login</button>
+</form>
+
+<script src="login.js"></script>
 
       <p id="error" class="error"></p>
 
@@ -343,41 +345,41 @@ button:hover {
 
 </div>
 
-<script>
-function login(e){
+//<script>
+// function login(e){
 
-if(e) e.preventDefault();
+// if(e) e.preventDefault();
 
-let user={
-    username:document.getElementById("username").value,
-    password:document.getElementById("password").value
-};
+// let user={
+//     username:document.getElementById("username").value,
+//     password:document.getElementById("password").value
+// };
 
-fetch("https://chartable-nonfuturistic-jeff.ngrok-free.dev/auth/login",{
-    method:"POST",
-    headers:{"Content-Type":"application/json"},
-    body:JSON.stringify(user)
-})
-.then(res=>res.text())
-.then(data=>{
+// fetch("https://chartable-nonfuturistic-jeff.ngrok-free.dev/auth/login",{
+//     method:"POST",
+//     headers:{"Content-Type":"application/json"},
+//     body:JSON.stringify(user)
+// })
+// .then(res=>res.text())
+// .then(data=>{
 
-    if(data==="Login success"){
+//     if(data==="Login success"){
 
-        localStorage.setItem("username",user.username);
-        window.location="index.html";
+//         localStorage.setItem("username",user.username);
+//         window.location="index.html";
 
-    }else{
+//     }else{
 
-        document.getElementById("error").innerText="Invalid username or password";
+//         document.getElementById("error").innerText="Invalid username or password";
 
-    }
+//     }
 
-})
-.catch(err=>{
-    console.error(err);
-});
-}
-</script>
+// })
+// .catch(err=>{
+//     console.error(err);
+// });
+// }
+// </script>
 
 <footer class="footer">
   

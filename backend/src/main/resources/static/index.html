@@ -23,7 +23,7 @@
     <div class="top-row">
 
       <!-- Filter -->
-      <select class="filter-dropdown" onchange="filterMode(this.value)">
+      <select id="filter" class="filter-dropdown" onchange="filterMode()">
         <option value="ALL">All Filter</option>
         <option value="WORK">🧑‍💼 Work</option>
         <option value="PERSONAL">💕 Personal</option>
@@ -35,9 +35,9 @@
       <select id="color" class="color-picker">
         <option value="">Default Color</option>
         <option value="#2EE59D">Green 🟢</option>
-        <option value="#e3f2fd">Blue 🔵</option>
-        <option value="#fce4ec">Pink 🩷</option>
-        <option value="#fff3e0">Orange 🟠</option>
+        <option value="#5EE6FF">Blue 🔵</option>
+        <option value="#FF66C4">Pink 🩷</option>
+        <option value="#FF7A00">Orange 🟠</option>
       </select>
 
       <!-- Users -->
@@ -63,9 +63,13 @@
       <option value="CASUAL">🎉 Casual</option>
       <option value="AI">🤖 AI</option>
     </select>
-    <select id="targetUser" style="display: none;"></select>
-    <button id="emojiBtn">😊</button>
+    <!-- <select id="targetUser" style="display:none" disabled></select> -->
+     <button id="fileBtn">🧷</button>
+     <button id="emojiBtn">😊</button>
     <input type="text" id="message" placeholder="Type your message">
+    
+    <input type="file" id="fileInput" hidden>
+    
 
     <button class="send-btn" onclick="sendMessage()">➤</button>
 
@@ -76,6 +80,6 @@
 
 </main>
 
-<script src="chat.js"></script>
+<script src="chat.js?v=2"></script>
 </body>
 </html>

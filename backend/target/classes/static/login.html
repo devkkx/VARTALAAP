@@ -39,7 +39,7 @@ body {
   position: absolute;
   top: 0;
   left: 0;
-  background: orange;
+  background: #df78e7;
 }
 
 /* OVERLAY */
@@ -66,8 +66,9 @@ body {
 
 /* TITLE */
 .brand {
+  font-family:cursive;
   position: absolute;
-  top: 18px;
+  top: 4px;
   left: 50%;
   transform: translateX(-50%);
   color: #ffffff;
@@ -84,8 +85,9 @@ body {
   display: flex;
   justify-content: flex-end;
   align-items: center;
-  background: #0f6f91;
+  background: #2cbcdc;
   padding-right: 80px;
+ 
 }
 
 /* CARD */
@@ -105,7 +107,7 @@ body {
 
 /* LOGO */
 .logo img {
-  width: 70px;
+  width: 150px;
   margin-bottom: 10px;
 }
 
@@ -172,7 +174,7 @@ button:hover {
   width: 100%;
   text-align: center;
   padding: 12px;
-  background:linear-gradient(135deg,#ffd166,#118ab2);
+  background:linear-gradient(135deg,#df78e7,#2cbcdc);
   color: white;
   font-size: 14px;
   margin-top: 0px;
@@ -310,8 +312,8 @@ button:hover {
 
   <!-- LEFT IMAGE -->
   <div class="left">
-    <h1 class="brand">Vartalaap</h1>
-    <img src="log.jpeg" alt="Login Image">
+    <h1 class="brand" style="font-family: cursive;">Vartalaap</h1>
+    <img src="./loginpic.png" alt="Login Image">
   </div>
 
   <!-- RIGHT -->
@@ -319,10 +321,10 @@ button:hover {
     <div class="card">
 
       <div class="logo">
-        <img src="logo.jpeg" alt="Logo">
+        <img src="./vlogo.jpeg" alt="Logo">
       </div>
 
-      <h2>Login</h2>
+      <h2 style="font-family: cursive;">Login</h2>
 
       <!-- FORM -->
       <form onsubmit="login(event)">

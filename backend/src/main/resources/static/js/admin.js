@@ -1,21 +1,18 @@
 // LOAD STATS
 fetch("/admin/stats")
-  .then(res => res.json())
-  .then(data => {
+  .then((res) => res.json())
+  .then((data) => {
     document.getElementById("stats").innerHTML =
-      "Users: " + data.totalUsers +
-      " | Messages: " + data.totalMessages;
+      "Users: " + data.totalUsers + " | Messages: " + data.totalMessages;
   });
 
 // LOAD USERS
 fetch("/admin/users")
-  .then(res => res.json())
-  .then(users => {
-
+  .then((res) => res.json())
+  .then((users) => {
     let div = document.getElementById("users");
 
-    users.forEach(u => {
-
+    users.forEach((u) => {
       let el = document.createElement("div");
 
       el.innerHTML = `
@@ -35,22 +32,20 @@ fetch("/admin/users")
 //   }).then(() => location.reload());
 // }
 function loadUsers() {
-    fetch("/admin/users")
-        .then(res => res.json())
-        .then(data => {
+  fetch("/admin/users")
+    .then((res) => res.json())
+    .then((data) => {
+      let usersDiv = document.getElementById("users");
+      usersDiv.innerHTML = "";
 
-            let usersDiv = document.getElementById("users");
-            usersDiv.innerHTML = "";
+      data.forEach((user) => {
+        let buttonText = user.blocked ? "Unblock" : "Block";
+        let buttonClass = user.blocked ? "unblock-btn" : "block-btn";
+        let action = user.blocked
+          ? `unblockUser('${user.username}')`
+          : `blockUser('${user.username}')`;
 
-            data.forEach(user => {
-
-                let buttonText = user.blocked ? "Unblock" : "Block";
-                let buttonClass = user.blocked ? "unblock-btn" : "block-btn";
-                let action = user.blocked
-                    ? `unblockUser('${user.username}')`
-                    : `blockUser('${user.username}')`;
-
-                usersDiv.innerHTML += `
+        usersDiv.innerHTML += `
                     <div class="user-row">
                         <span class="user-name">${user.username}</span>
                         <button class="${buttonClass}" onclick="${action}">
@@ -58,26 +53,26 @@ function loadUsers() {
                         </button>
                     </div>
                 `;
-            });
-        });
+      });
+    });
 }
 function unblockUser(username) {
-    fetch(`/admin/unblock/${username}`, {
-        method: "POST"
-    })
-    .then(res => res.text())
-    .then(msg => {
-        alert(msg);
-        loadUsers();
+  fetch(`/admin/unblock/${username}`, {
+    method: "POST",
+  })
+    .then((res) => res.text())
+    .then((msg) => {
+      alert(msg);
+      loadUsers();
     });
 }
 function blockUser(username) {
-    fetch(`/admin/block/${username}`, {
-        method: "POST"
-    })
-    .then(res => res.text())
-    .then(msg => {
-        alert(msg);
-        loadUsers();
+  fetch(`/admin/block/${username}`, {
+    method: "POST",
+  })
+    .then((res) => res.text())
+    .then((msg) => {
+      alert(msg);
+      loadUsers();
     });
 }

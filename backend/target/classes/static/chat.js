@@ -1,4 +1,3 @@
-
 let selectedUser = localStorage.getItem("selectedUser") || null;
 
 // ================= LOGIN =================
@@ -13,7 +12,9 @@ if (!username) {
 let userColor = localStorage.getItem("chatColor") || "";
 
 // ================= SOCKET =================
-let socket = new WebSocket("wss://chartable-nonfuturistic-jeff.ngrok-free.dev/chat");
+let socket = new WebSocket(
+  "wss://chartable-nonfuturistic-jeff.ngrok-free.dev/chat",
+);
 
 socket.onopen = () => {
   console.log("WebSocket connected");
@@ -24,8 +25,7 @@ socket.onerror = (e) => console.error("WebSocket error", e);
 socket.onclose = () => console.warn("WebSocket closed");
 
 // ================= RECEIVE =================
-socket.onmessage = e => {
-
+socket.onmessage = (e) => {
   // ✅ USERS LIST (CLICKABLE)
   if (e.data.startsWith("USERS:")) {
     let users = e.data.replace("USERS:", "").split(",");
@@ -33,7 +33,7 @@ socket.onmessage = e => {
 
     usersDiv.innerHTML = "<b>Online Users</b><br>";
 
-    users.forEach(u => {
+    users.forEach((u) => {
       if (u === username) return;
 
       let el = document.createElement("div");
@@ -56,7 +56,7 @@ socket.onmessage = e => {
         localStorage.setItem("selectedUser", u);
 
         // highlight
-        document.querySelectorAll(".user-item").forEach(x => {
+        document.querySelectorAll(".user-item").forEach((x) => {
           x.style.background = "transparent";
         });
 
@@ -104,7 +104,8 @@ socket.onmessage = e => {
     div.classList.add("message", "left");
     div.setAttribute("data-mode", mode);
 
-    div.innerText = sender + ": " + text + (mode === "PERSONAL" ? " (private)" : "");
+    div.innerText =
+      sender + ": " + text + (mode === "PERSONAL" ? " (private)" : "");
 
     document.getElementById("messages").appendChild(div);
     div.scrollIntoView();
@@ -136,7 +137,6 @@ socket.onmessage = e => {
 
 // ================= SEND =================
 function sendMessage() {
-
   if (socket.readyState !== WebSocket.OPEN) {
     alert("Not connected to server");
     return;
@@ -195,7 +195,7 @@ function sendMessage() {
 
 // ================= FILTER =================
 function filterMode() {
- loadMessages();
+  loadMessages();
 }
 
 // ================= LOGOUT =================
@@ -205,21 +205,18 @@ function logout() {
   window.location.href = "login.html";
 }
 async function loadMessages() {
-
   const currentUser = localStorage.getItem("username");
-  const activeUser = selectedUser; 
+  const activeUser = selectedUser;
   const currentMode = document.getElementById("mode")?.value || "WORK";
   const currentFilter = document.getElementById("filter")?.value || "ALL";
 
   fetch("/messages")
-    .then(res => res.json())
-    .then(data => {
-
+    .then((res) => res.json())
+    .then((data) => {
       let container = document.getElementById("messages");
       container.innerHTML = "";
 
-      data.forEach(msg => {
-
+      data.forEach((msg) => {
         // 🔥 STEP 1: FILTER (TOP DROPDOWN)
         if (currentFilter !== "ALL") {
           if (msg.mode !== currentFilter) return;
@@ -229,9 +226,8 @@ async function loadMessages() {
 
         // PERSONAL MODE
         if (currentMode === "PERSONAL") {
-
           if (!activeUser) {
-            if (msg.mode !=="PERSONAL") return;
+            if (msg.mode !== "PERSONAL") return;
           } // no user selected
 
           if (
@@ -239,10 +235,9 @@ async function loadMessages() {
               (msg.sender === currentUser && msg.receiver === activeUser) ||
               (msg.sender === activeUser && msg.receiver === currentUser)
             )
-          ) return;
-
+          )
+            return;
         } else {
-
           // hide personal messages in non-personal mode
           if (msg.mode === "PERSONAL") return;
 
@@ -259,7 +254,7 @@ async function loadMessages() {
           div.classList.add("message", "left");
         }
 
-        div.innerText = msg.sender + ": " + msg.content+" (" + msg.mode + ")";
+        div.innerText = msg.sender + ": " + msg.content + " (" + msg.mode + ")";
 
         container.appendChild(div);
       });
@@ -282,15 +277,148 @@ const input = document.getElementById("message");
 
 // 🔥 FULL LARGE EMOJI PACK (CLEAN + WORKING)
 const emojis = [
-"😀","😃","😄","😁","😆","😅","😂","🤣","😊","😇","🙂","🙃","😉","😍","😘","😗","😙","😚",
-"😋","😛","😝","😜","🤪","🤨","🧐","🤓","😎","🥳","😏","😒","😞","😔","😟","😕","🙁","☹️",
-"😣","😖","😫","😩","🥺","😢","😭","😤","😠","😡","🤬","🤯","😳","🥵","🥶","😱","😨","😰",
-"😥","😓","🤗","🤔","🤭","🤫","🤥","😶","😐","😑","😬","🙄","😴","🤤","😪","😵","🤐","🥴",
-"🤢","🤮","🤧","😷","🤒","🤕",
-"👍","👎","👊","✊","🤛","🤜","👏","🙌","👐","🤝","🙏","💪","👀","👂","👃","🧠","🫀",
-"❤️","🧡","💛","💚","💙","💜","🖤","🤍","🤎","💔","❣️","💕","💞","💓","💗","💖","💘","💝",
-"🔥","✨","🌟","💫","⭐","🎉","🎊","🎈","🎁","🎂","🍕","🍔","🍟","🍩","🍺","☕","🍎","🍓",
-"⚽","🏀","🏏","🎮","🚗","✈️","🌍","🌈","⛅","☀️","🌙"
+  "😀",
+  "😃",
+  "😄",
+  "😁",
+  "😆",
+  "😅",
+  "😂",
+  "🤣",
+  "😊",
+  "😇",
+  "🙂",
+  "🙃",
+  "😉",
+  "😍",
+  "😘",
+  "😗",
+  "😙",
+  "😚",
+  "😋",
+  "😛",
+  "😝",
+  "😜",
+  "🤪",
+  "🤨",
+  "🧐",
+  "🤓",
+  "😎",
+  "🥳",
+  "😏",
+  "😒",
+  "😞",
+  "😔",
+  "😟",
+  "😕",
+  "🙁",
+  "☹️",
+  "😣",
+  "😖",
+  "😫",
+  "😩",
+  "🥺",
+  "😢",
+  "😭",
+  "😤",
+  "😠",
+  "😡",
+  "🤬",
+  "🤯",
+  "😳",
+  "🥵",
+  "🥶",
+  "😱",
+  "😨",
+  "😰",
+  "😥",
+  "😓",
+  "🤗",
+  "🤔",
+  "🤭",
+  "🤫",
+  "🤥",
+  "😶",
+  "😐",
+  "😑",
+  "😬",
+  "🙄",
+  "😴",
+  "🤤",
+  "😪",
+  "😵",
+  "🤐",
+  "🥴",
+  "🤢",
+  "🤮",
+  "🤧",
+  "😷",
+  "🤒",
+  "🤕",
+  "👍",
+  "👎",
+  "👊",
+  "✊",
+  "🤛",
+  "🤜",
+  "👏",
+  "🙌",
+  "👐",
+  "🤝",
+  "🙏",
+  "💪",
+  "👀",
+  "👂",
+  "👃",
+  "🧠",
+  "🫀",
+  "❤️",
+  "🧡",
+  "💛",
+  "💚",
+  "💙",
+  "💜",
+  "🖤",
+  "🤍",
+  "🤎",
+  "💔",
+  "❣️",
+  "💕",
+  "💞",
+  "💓",
+  "💗",
+  "💖",
+  "💘",
+  "💝",
+  "🔥",
+  "✨",
+  "🌟",
+  "💫",
+  "⭐",
+  "🎉",
+  "🎊",
+  "🎈",
+  "🎁",
+  "🎂",
+  "🍕",
+  "🍔",
+  "🍟",
+  "🍩",
+  "🍺",
+  "☕",
+  "🍎",
+  "🍓",
+  "⚽",
+  "🏀",
+  "🏏",
+  "🎮",
+  "🚗",
+  "✈️",
+  "🌍",
+  "🌈",
+  "⛅",
+  "☀️",
+  "🌙",
 ];
 // toggle
 emojiBtn.onclick = () => {
@@ -299,7 +427,7 @@ emojiBtn.onclick = () => {
 };
 
 // load emojis
-emojis.forEach(e => {
+emojis.forEach((e) => {
   let span = document.createElement("span");
   span.innerText = e;
 
@@ -320,46 +448,42 @@ const fileBtn = document.getElementById("fileBtn");
 const fileInput = document.getElementById("fileInput");
 
 fileBtn.onclick = () => {
-    fileInput.click();
+  fileInput.click();
 };
 
 fileInput.onchange = async () => {
+  const file = fileInput.files[0];
 
-    const file = fileInput.files[0];
+  if (!file) return;
 
-    if (!file) return;
+  let mode = document.getElementById("mode").value;
 
-    let mode = document.getElementById("mode").value;
+  let formData = new FormData();
 
-    let formData = new FormData();
+  formData.append("file", file);
+  formData.append("sender", username);
+  formData.append("receiver", selectedUser || "");
+  formData.append("mode", document.getElementById("mode").value);
 
-    formData.append("file", file);
-    formData.append("sender", username);
-    formData.append("receiver", selectedUser || "");
-    formData.append("mode", document.getElementById("mode").value);
+  try {
+    let response = await fetch("/upload", {
+      method: "POST",
+      body: formData,
+    });
 
-    try {
-
-        let response = await fetch("/upload", {
-            method: "POST",
-            body: formData
-        });
-
-        let text = await response.text();
-        console.log(text);
-        let data = JSON.parse(text);
-        if(!data.success){
-            alert("File upload failed: " + data.message);
-            return;
-        }
-        showFileMessage(data, true);
-
-    } catch (err) {
-        console.error(err);
-        alert("File upload failed");
+    let text = await response.text();
+    console.log(text);
+    let data = JSON.parse(text);
+    if (!data.success) {
+      alert("File upload failed: " + data.message);
+      return;
     }
+    showFileMessage(data, true);
+  } catch (err) {
+    console.error(err);
+    alert("File upload failed");
+  }
 };
-
 
 document.getElementById("mode").addEventListener("change", loadMessages);
 
@@ -378,37 +502,34 @@ document.getElementById("mode").addEventListener("change", function () {
   const userEl = document.getElementById("targetUser");
 
   if (userEl) {
-    userEl.style.display = (m === "PERSONAL") ? "block" : "none";
+    userEl.style.display = m === "PERSONAL" ? "block" : "none";
   }
 
   loadMessages();
 });
 
-
 function showFileMessage(file, mine) {
+  let div = document.createElement("div");
 
-    let div = document.createElement("div");
+  div.classList.add("message");
 
-    div.classList.add("message");
+  if (mine) {
+    div.classList.add("right");
+  } else {
+    div.classList.add("left");
+  }
 
-    if (mine) {
-        div.classList.add("right");
-    } else {
-        div.classList.add("left");
-    }
+  let html = "";
 
-    let html = "";
-
-    // IMAGE PREVIEW
-    if (file.fileType && file.fileType.startsWith("image")) {
-
-        html += `
+  // IMAGE PREVIEW
+  if (file.fileType && file.fileType.startsWith("image")) {
+    html += `
             <img src="${file.filePath}"
                  class="chat-image">
         `;
-    }
+  }
 
-    html += `
+  html += `
         <div class="file-box">
             <div>📄 ${file.fileName}</div>
 
@@ -420,126 +541,87 @@ function showFileMessage(file, mine) {
         </div>
     `;
 
-    div.innerHTML = html;
+  div.innerHTML = html;
 
-    document.getElementById("messages")
-            .appendChild(div);
+  document.getElementById("messages").appendChild(div);
 
-    div.scrollIntoView({ behavior: "smooth" });
+  div.scrollIntoView({ behavior: "smooth" });
 }
 function loadFiles() {
-
-    fetch("/files")
-    .then(res => res.json())
-    .then(files => {
-
-        files.forEach(file => {
-
-            // WORK MODE
-            if (
-                file.mode !== "PERSONAL"
-            ) {
-
-                showFileMessage(
-                    file,
-                    file.sender === username
-                );
-
-            }
-
-        });
-
+  fetch("/files")
+    .then((res) => res.json())
+    .then((files) => {
+      files.forEach((file) => {
+        // WORK MODE
+        if (file.mode !== "PERSONAL") {
+          showFileMessage(file, file.sender === username);
+        }
+      });
     });
-
 }
 
 async function loadAllChats() {
+  let container = document.getElementById("messages");
 
-    let container =
-        document.getElementById("messages");
+  // CLEAR ONCE ONLY
+  container.innerHTML = "";
 
-    // CLEAR ONCE ONLY
-    container.innerHTML = "";
+  // LOAD TEXT MESSAGES
+  await fetch("/messages")
+    .then((res) => res.json())
+    .then((data) => {
+      data.forEach((msg) => {
+        let div = document.createElement("div");
 
-    // LOAD TEXT MESSAGES
-    await fetch("/messages")
-    .then(res => res.json())
-    .then(data => {
+        if (msg.sender === username) {
+          div.classList.add("message", "right");
+        } else {
+          div.classList.add("message", "left");
+        }
 
-        data.forEach(msg => {
+        div.innerText = msg.sender + ": " + msg.content;
 
-            let div =
-                document.createElement("div");
-
-            if (msg.sender === username) {
-                div.classList.add("message", "right");
-            } else {
-                div.classList.add("message", "left");
-            }
-
-            div.innerText =
-                msg.sender +
-                ": " +
-                msg.content;
-
-            container.appendChild(div);
-        });
-
+        container.appendChild(div);
+      });
     });
 
-    // LOAD FILES
-    await fetch("/files")
-    .then(res => res.json())
-    .then(files => {
+  // LOAD FILES
+  await fetch("/files")
+    .then((res) => res.json())
+    .then((files) => {
+      files.forEach((file) => {
+        let currentMode = document.getElementById("mode").value;
 
-        files.forEach(file => {
+        // ================= PERSONAL =================
+        if (file.mode === "PERSONAL") {
+          if (!selectedUser) return;
 
-    let currentMode =
-        document.getElementById("mode").value;
-
-    // ================= PERSONAL =================
-    if (file.mode === "PERSONAL") {
-
-        if (!selectedUser) return;
-
-        if (
+          if (
             !(
-                (file.sender === username &&
-                 file.receiver === selectedUser)
-
-                ||
-
-                (file.sender === selectedUser &&
-                 file.receiver === username)
+              (file.sender === username && file.receiver === selectedUser) ||
+              (file.sender === selectedUser && file.receiver === username)
             )
-        ) {
+          ) {
             return;
+          }
         }
-    }
 
-    // ================= NORMAL MODES =================
-    else {
-
-        if (file.mode !== currentMode) {
+        // ================= NORMAL MODES =================
+        else {
+          if (file.mode !== currentMode) {
             return;
+          }
         }
-    }
 
-    // SHOW FILE
-    showFileMessage(
-        file,
-        file.sender === username
-    );
-
-});
-
+        // SHOW FILE
+        showFileMessage(file, file.sender === username);
+      });
     });
 
-    container.scrollTop =
-        container.scrollHeight;
+  container.scrollTop = container.scrollHeight;
 }
 
-window.onload =function () {
+window.onload = function () {
   // Load messages on page load
   loadAllChats();
 };

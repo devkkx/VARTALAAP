@@ -1,85 +1,73 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <title>Vartalaap</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="stylesheet" href="./style.css">
-</head>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Vartalaap</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
 
-<body>
+  <body>
+    <main class="chat-container">
+      <!-- Header -->
+      <header class="chat-header">
+        <span class="app-title" style="font-family: cursive">VartAlaap</span>
+        <button class="logout-btn" onclick="logout()">Logout</button>
+      </header>
 
-<main class="chat-container">
+      <!-- 🔥 TOP ROW -->
+      <aside class="online-bar">
+        <div class="top-row">
+          <!-- Filter -->
+          <select id="filter" class="filter-dropdown" onchange="filterMode()">
+            <option value="ALL">All Filter</option>
+            <option value="WORK">🧑‍💼 Work</option>
+            <option value="PERSONAL">💕 Personal</option>
+            <option value="STUDY">📚 Study</option>
+            <option value="CASUAL">🤙 Casual</option>
+          </select>
 
-  <!-- Header -->
-  <header class="chat-header">
-    <span class="app-title" style="font-family: cursive;">VartAlaap</span>
-    <button class="logout-btn" onclick="logout()">Logout</button>
-  </header>
+          <!-- Color -->
+          <select id="color" class="color-picker">
+            <option value="">Default Color</option>
+            <option value="#2EE59D">Green 🟢</option>
+            <option value="#5EE6FF">Blue 🔵</option>
+            <option value="#FF66C4">Pink 🩷</option>
+            <option value="#FF7A00">Orange 🟠</option>
+          </select>
 
-  <!-- 🔥 TOP ROW -->
-  <aside class="online-bar">
+          <!-- Users -->
+          <div id="users" class="online-users">
+            <strong>Online Users</strong>
+          </div>
+        </div>
+      </aside>
 
-    <div class="top-row">
+      <!-- Messages -->
+      <section id="messages" class="chat-body"></section>
 
-      <!-- Filter -->
-      <select id="filter" class="filter-dropdown" onchange="filterMode()">
-        <option value="ALL">All Filter</option>
-        <option value="WORK">🧑‍💼 Work</option>
-        <option value="PERSONAL">💕 Personal</option>
-        <option value="STUDY">📚 Study</option>
-        <option value="CASUAL">🤙 Casual</option>
-      </select>
+      <!-- Input -->
+      <footer class="chat-footer">
+        <select id="mode">
+          <option value="WORK">🧑‍💼 Work(Mode)</option>
+          <option value="PERSONAL">💕 Personal</option>
+          <option value="STUDY">📚 Study</option>
+          <option value="CASUAL">🤙 Casual</option>
+          <option value="AI">🧠 AI</option>
+        </select>
+        <!-- <select id="targetUser" style="display:none" disabled></select> -->
+        <button id="fileBtn">🔗‍️</button>
+        <button id="emojiBtn">😊</button>
+        <input type="text" id="message" placeholder="Type your message" />
 
-      <!-- Color -->
-      <select id="color" class="color-picker">
-        <option value="">Default Color</option>
-        <option value="#2EE59D">Green 🟢</option>
-        <option value="#5EE6FF">Blue 🔵</option>
-        <option value="#FF66C4">Pink 🩷</option>
-        <option value="#FF7A00">Orange 🟠</option>
-      </select>
+        <input type="file" id="fileInput" hidden />
 
-      <!-- Users -->
-      <div id="users" class="online-users">
-        <strong>Online Users</strong>
-      </div>
+        <button class="send-btn" onclick="sendMessage()">➤</button>
 
-    </div>
+        <div id="emojiBox" class="emoji-box"></div>
+      </footer>
+    </main>
 
-  </aside>
-
-  <!-- Messages -->
-  <section id="messages" class="chat-body"></section>
-
-  <!-- Input -->
-  <footer class="chat-footer">
-
-    <select id="mode">
-      
-      <option value="WORK">🧑‍💼 Work(Mode)</option>
-      <option value="PERSONAL">💕 Personal</option>
-      <option value="STUDY">📚 Study</option>
-      <option value="CASUAL">🤙 Casual</option>
-      <option value="AI">🧠 AI</option>
-    </select>
-    <!-- <select id="targetUser" style="display:none" disabled></select> -->
-     <button id="fileBtn">🔗‍️</button>
-     <button id="emojiBtn">😊</button>
-    <input type="text" id="message" placeholder="Type your message">
-    
-    <input type="file" id="fileInput" hidden>
-    
-
-    <button class="send-btn" onclick="sendMessage()">➤</button>
-
-
-    
-    <div id="emojiBox" class="emoji-box"></div>
-  </footer>
-
-</main>
-
-<script src="chat.js?v=2"></script>
-</body>
+    <script src="chat.js?v=2"></script>
+  </body>
 </html>

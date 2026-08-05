@@ -26,17 +26,31 @@
         margin: 10px 0;
       }
       button {
-        background: #df78e7;
+        background: lightyellow;
         color: rgb(0, 0, 0);
         padding: 10px;
         border: none;
         border-radius: 5px;
+        font-weight: bold;
+        font-family:cursive;
       }
       button:hover {
-        background: #ff00fb;
+        background: #df78e7;
       }
       a {
         text-decoration: none;
+      }
+      .btn {
+        background: lightyellow;
+        color: black;
+        padding: 10px;
+        border: none;
+        border-radius: 5px;
+        font-weight: bold;
+        font-family:cursive;
+      }
+      .btn:hover {
+        background: #df78e7;
       }
     </style>
   </head>
@@ -52,7 +66,12 @@
       </form>
 
       <br />
-      <a href="help.html">⬅ Back</a>
+      <button onclick="window.location.href = './help.html'" class="btn">
+        Back
+      </button>
+      <button onclick="window.location.href = './register.html'" class="btn">
+        Register
+      </button>
     </div>
 
     <script>
